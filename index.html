@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cinnamoroll Spelling</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --cb:#b8d9f7;--cbd:#5a9fd4;--cbdp:#2c6fa8;
+  --cp:#fce4ec;--cpm:#f8bbd9;--cpd:#d47fa6;
+  --cg:#f9c74f;--cgr:#7ec8a4;--cr:#f28b82;--cpu:#c9b8f0;
+  --ct:#3a3a5c;--cm:#8888aa;
+}
+html,body{height:100%;overflow-x:hidden;}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#e8f4fd 0%,#fce4ec 55%,#f0eaff 100%);background-attachment:fixed;min-height:100vh;color:var(--ct);}
+.app{max-width:520px;margin:0 auto;padding:12px 12px 80px;}
+
+/* TABS - fixed bottom on mobile */
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:100;display:flex;gap:0;background:rgba(255,255,255,0.97);border-top:1.5px solid rgba(184,217,247,.4);padding:6px 12px 8px;box-shadow:0 -4px 20px rgba(90,159,212,.10);}
+.tab{flex:1;padding:8px 4px 4px;border:none;border-radius:12px;background:transparent;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;color:var(--cm);cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.tab-icon{font-size:20px;line-height:1;}
+.tab.active{color:var(--cbdp);}
+.tab.active .tab-icon{transform:scale(1.15);}
+.panel{display:none;}.panel.active{display:block;}
+
+/* CARDS */
+.card{background:rgba(255,255,255,.94);border-radius:20px;padding:16px;box-shadow:0 3px 16px rgba(90,159,212,.09);margin-bottom:12px;}
+
+/* MASCOT */
+.mascot-area{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.cinna-svg{width:60px;height:60px;flex-shrink:0;}
+.speech-bubble{background:white;border:2px solid var(--cb);border-radius:14px;padding:9px 13px;font-size:13px;color:var(--ct);font-weight:600;position:relative;flex:1;line-height:1.45;}
+.speech-bubble::before{content:'';position:absolute;left:-11px;top:13px;border:7px solid transparent;border-right-color:var(--cb);}
+.speech-bubble::after{content:'';position:absolute;left:-8px;top:15px;border:5px solid transparent;border-right-color:white;}
+
+/* STATS */
+.stats-bar{display:flex;gap:6px;margin-bottom:10px;}
+.stat-pill{flex:1;background:rgba(255,255,255,.85);border-radius:12px;padding:8px 6px;text-align:center;border:1.5px solid rgba(184,217,247,.5);}
+.stat-num{font-size:20px;font-weight:800;color:var(--cbdp);line-height:1;}
+.stat-label{font-size:10px;color:var(--cm);font-weight:600;margin-top:2px;}
+
+/* PERSONAL BEST BANNER */
+.pb-banner{background:linear-gradient(135deg,#fffbe6,#fce4ec);border:2px solid var(--cg);border-radius:14px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;display:none;}
+.pb-banner.show{display:flex;}
+.pb-icon{font-size:24px;flex-shrink:0;}
+.pb-text{font-size:13px;font-weight:700;color:#7a5a00;line-height:1.4;}
+
+/* CONTEXT SENTENCE */
+.context-box{background:linear-gradient(135deg,#f0f8ff,rgba(252,228,236,.3));border:1.5px solid var(--cb);border-radius:14px;padding:13px 15px;margin-bottom:12px;font-size:15px;font-weight:600;color:var(--ct);line-height:1.7;text-align:center;}
+.context-blank{display:inline-block;min-width:70px;border-bottom:3px solid var(--cbd);font-weight:800;color:var(--cbd);letter-spacing:2px;}
+
+/* AUDIO */
+.audio-row{display:flex;gap:8px;margin-bottom:12px;justify-content:center;}
+.audio-btn{flex:1;max-width:180px;padding:12px 10px;border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:transform .15s;min-height:44px;}
+.audio-word{background:linear-gradient(135deg,var(--cb),var(--cbd));color:white;}
+.audio-sentence{background:linear-gradient(135deg,var(--cpm),var(--cpd));color:white;}
+.audio-btn:active{transform:scale(.95);}
+
+/* WORD BLANKS */
+.word-blanks{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;margin:10px 0;min-height:40px;align-items:center;}
+.blank-letter{width:26px;height:34px;border-bottom:3px solid var(--cbd);display:flex;align-items:flex-end;justify-content:center;font-size:20px;font-weight:800;color:var(--ct);line-height:1;padding-bottom:2px;}
+.blank-space{width:12px;}
+
+/* SHUFFLE TILES */
+.shuffle-area{display:none;margin:8px 0 12px;text-align:center;}
+.shuffle-area.show{display:block;}
+.shuffle-tiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px;}
+.tile{width:38px;height:42px;background:white;border:2.5px solid var(--cpu);border-radius:10px;font-size:18px;font-weight:800;color:#7a65c7;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;user-select:none;-webkit-user-select:none;}
+.tile:active{transform:scale(.9);background:var(--cpu);color:white;}
+.tile.used{opacity:.3;cursor:default;border-style:dashed;}
+.tile-answer{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:48px;padding:4px;}
+.answer-slot{width:38px;height:42px;border-bottom:3px solid var(--cbd);display:flex;align-items:flex-end;justify-content:center;font-size:20px;font-weight:800;color:var(--ct);padding-bottom:2px;cursor:pointer;}
+.answer-slot.filled{color:var(--cbdp);}
+.shuffle-clear{background:transparent;border:1.5px solid var(--cm);color:var(--cm);border-radius:20px;padding:5px 14px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;margin-top:6px;}
+
+/* HINT */
+.hint-label{text-align:center;font-size:12px;color:var(--cpu);font-weight:700;margin-bottom:6px;min-height:16px;letter-spacing:.3px;}
+.hint-row{display:flex;gap:6px;margin-bottom:10px;justify-content:center;flex-wrap:wrap;}
+.hint-btn{padding:9px 14px;border:2px solid var(--cpu);background:transparent;border-radius:20px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;color:#7a65c7;cursor:pointer;transition:all .15s;min-height:44px;}
+.hint-btn:active{background:var(--cpu);color:white;}
+.hint-btn:disabled{opacity:.3;cursor:default;}
+
+/* INPUT */
+.spelling-input{width:100%;padding:14px 16px;font-family:'Nunito',sans-serif;font-size:22px;font-weight:700;text-align:center;border:2.5px solid var(--cb);border-radius:16px;background:white;color:var(--ct);outline:none;transition:border-color .2s;letter-spacing:2px;margin-bottom:10px;-webkit-appearance:none;}
+.spelling-input:focus{border-color:var(--cbd);}
+.spelling-input.correct{border-color:var(--cgr);background:#f0faf5;}
+.spelling-input.wrong{border-color:var(--cr);background:#fff5f5;}
+
+/* RETYPE AREA */
+.retype-area{display:none;background:#fff8e1;border:2px solid var(--cg);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
+.retype-area.show{display:block;}
+.retype-label{font-size:13px;font-weight:700;color:#7a5a00;margin-bottom:8px;text-align:center;}
+.retype-inputs{display:flex;flex-direction:column;gap:6px;}
+.retype-input{width:100%;padding:10px 14px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:700;text-align:center;border:2px solid #f9c74f;border-radius:12px;background:white;color:var(--ct);outline:none;letter-spacing:1.5px;-webkit-appearance:none;}
+.retype-input.ok{border-color:var(--cgr);background:#f0faf5;}
+.retype-input.bad{border-color:var(--cr);background:#fff5f5;}
+.retype-done{display:block;width:100%;margin-top:8px;padding:11px;background:var(--cg);color:#7a5a00;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;}
+
+/* FEEDBACK */
+.feedback-box{text-align:center;padding:11px;border-radius:14px;margin-bottom:10px;font-weight:700;font-size:14px;display:none;line-height:1.5;}
+.feedback-box.correct{background:#e8f8f0;color:#2d8a5f;border:2px solid var(--cgr);}
+.feedback-box.wrong{background:#fff0f0;color:#c0392b;border:2px solid var(--cr);}
+
+/* BUTTONS */
+.submit-btn{display:block;width:100%;padding:15px;background:linear-gradient(135deg,var(--cpd),#e07aa0);color:white;border:none;border-radius:16px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:10px;min-height:52px;}
+.next-btn{padding:13px 32px;background:white;border:2.5px solid var(--cbd);border-radius:50px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:var(--cbdp);cursor:pointer;display:none;min-height:52px;}
+.next-btn:active{background:var(--cb);}
+
+/* PROGRESS */
+.progress-track{height:8px;background:rgba(184,217,247,.3);border-radius:50px;overflow:hidden;margin-bottom:2px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--cbd),var(--cpd));border-radius:50px;transition:width .5s ease;}
+.progress-label{font-size:11px;color:var(--cm);font-weight:600;text-align:right;margin-bottom:8px;}
+.word-num-label{font-size:11px;font-weight:700;color:var(--cm);text-align:center;margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase;}
+
+/* STREAK */
+.streak-bar{display:flex;align-items:center;gap:6px;justify-content:center;margin-bottom:8px;}
+.streak-dot{width:12px;height:12px;border-radius:50%;background:#e0e0e0;transition:background .3s;}
+.streak-dot.lit{background:var(--cg);}
+
+/* TOAST */
+.points-toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-70px);background:var(--cg);color:#7a5a00;border-radius:50px;padding:10px 24px;font-weight:800;font-size:15px;z-index:999;transition:transform .4s cubic-bezier(.175,.885,.32,1.275),opacity .3s;opacity:0;white-space:nowrap;pointer-events:none;}
+.points-toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* SESSION COMPLETE */
+.session-complete{padding:16px;display:none;}
+.session-complete h2{font-size:22px;font-weight:800;color:var(--cbdp);margin-bottom:4px;text-align:center;}
+.result-grid{display:flex;gap:8px;margin:14px 0;}
+.result-card{flex:1;background:white;border-radius:14px;padding:12px 8px;border:2px solid rgba(184,217,247,.5);text-align:center;}
+.result-num{font-size:26px;font-weight:800;}
+.result-label{font-size:10px;color:var(--cm);font-weight:700;margin-top:2px;}
+.btn-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;}
+.retry-btn{padding:13px 24px;background:linear-gradient(135deg,var(--cbd),var(--cbdp));color:white;border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;min-height:48px;}
+.back-btn{padding:11px 20px;background:white;border:2px solid var(--cbd);border-radius:50px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;color:var(--cbdp);cursor:pointer;min-height:48px;}
+
+/* WRONG WORD REVIEW */
+.review-section{margin-top:4px;}
+.review-title{font-size:14px;font-weight:800;color:var(--ct);margin-bottom:10px;text-align:center;}
+.review-card{background:white;border-radius:14px;border:2px solid #ffd6d6;padding:12px 14px;margin-bottom:8px;}
+.review-word{font-size:18px;font-weight:800;color:var(--cbdp);margin-bottom:4px;}
+.review-sentence{font-size:13px;color:var(--ct);font-weight:600;line-height:1.6;}
+.review-sentence strong{color:var(--cpd);}
+
+/* HOME */
+.sec-title{font-size:14px;font-weight:800;color:var(--ct);margin-bottom:10px;}
+.conf-filter{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.conf-chip{padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:2px solid transparent;transition:all .15s;min-height:36px;display:flex;align-items:center;}
+.chip-all{background:#e8f4fd;color:var(--cbdp);border-color:var(--cb);}
+.chip-low{background:#fff0f0;color:#c0392b;border-color:var(--cr);}
+.chip-build{background:#fffbe6;color:#856404;border-color:var(--cg);}
+.chip-conf{background:#e8f8f0;color:#2d8a5f;border-color:var(--cgr);}
+.conf-chip.active{box-shadow:0 2px 8px rgba(0,0,0,.12);transform:scale(1.05);}
+
+.word-row{display:flex;align-items:center;gap:10px;padding:12px 14px;background:white;border-radius:14px;border:1.5px solid rgba(184,217,247,.4);margin-bottom:7px;cursor:pointer;transition:border-color .15s;user-select:none;-webkit-user-select:none;min-height:56px;}
+.word-row.selected{border-color:var(--cbd);background:#f0f8ff;}
+.word-name{font-size:14px;font-weight:700;flex:1;}
+.conf-badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap;}
+.badge-low{background:#fff0f0;color:#c0392b;}
+.badge-build{background:#fffbe6;color:#856404;}
+.badge-conf{background:#e8f8f0;color:#2d8a5f;}
+.word-check{width:24px;height:24px;border-radius:7px;border:2px solid var(--cb);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.word-check.on{background:var(--cbd);border-color:var(--cbd);color:white;}
+.word-errors{font-size:11px;color:var(--cm);font-weight:600;margin-top:1px;}
+
+.session-select{background:rgba(255,255,255,.94);border-radius:20px;padding:18px;box-shadow:0 3px 16px rgba(90,159,212,.09);margin-bottom:12px;}
+.mode-row{display:flex;gap:10px;margin-bottom:14px;}
+.mode-btn{flex:1;padding:14px 8px;border-radius:16px;border:2.5px solid var(--cb);background:white;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;color:var(--cm);cursor:pointer;transition:all .2s;text-align:center;line-height:1.4;min-height:80px;}
+.mode-btn.active{border-color:var(--cbd);background:#e8f4fd;color:var(--cbdp);}
+.mode-icon{font-size:22px;display:block;margin-bottom:4px;}
+.start-btn{display:block;width:100%;padding:15px;background:linear-gradient(135deg,var(--cpd),#e07aa0);color:white;border:none;border-radius:16px;font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;cursor:pointer;margin-top:12px;min-height:52px;}
+.start-btn:disabled{opacity:.5;cursor:default;}
+.sel-count{font-size:13px;color:var(--cm);font-weight:600;margin-bottom:8px;}
+
+/* WORDS TAB */
+.add-row{display:flex;gap:8px;margin-top:8px;}
+.add-input{flex:1;padding:12px 14px;border:2px solid var(--cb);border-radius:12px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:600;outline:none;color:var(--ct);-webkit-appearance:none;min-height:48px;}
+.add-input:focus{border-color:var(--cbd);}
+.add-btn{padding:12px 16px;background:var(--cbd);color:white;border:none;border-radius:12px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;min-height:48px;}
+.ai-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--cpu),#a89ad4);color:white;border:none;border-radius:14px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;margin:10px 0 8px;min-height:48px;}
+.ai-words{display:flex;flex-wrap:wrap;gap:6px;}
+.ai-word-btn{background:white;border:2px solid var(--cpu);color:#7a65c7;border-radius:20px;padding:8px 14px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;min-height:40px;}
+.ai-word-btn.added{background:var(--cgr);color:#1a6640;border-color:var(--cgr);cursor:default;}
+hr.div{border:none;border-top:1.5px solid rgba(184,217,247,.4);margin:14px 0;}
+.storage-note{font-size:11px;color:var(--cm);font-weight:600;text-align:center;margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="app">
+<div id="points-toast" class="points-toast"></div>
+
+<!-- TABS (fixed bottom) -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('home')"><span class="tab-icon">🏠</span>Home</button>
+  <button class="tab" onclick="switchTab('practise')"><span class="tab-icon">✏️</span>Practise</button>
+  <button class="tab" onclick="switchTab('words')"><span class="tab-icon">📋</span>Words</button>
+</div>
+
+<!-- ═══ HOME ═══ -->
+<div id="tab-home" class="panel active">
+  <div class="card">
+    <div class="mascot-area">
+      <svg class="cinna-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="40" cy="46" rx="26" ry="20" fill="#e8f4fd" stroke="#b8d9f7" stroke-width="1.5"/>
+        <ellipse cx="40" cy="38" rx="26" ry="26" fill="white" stroke="#b8d9f7" stroke-width="1.5"/>
+        <ellipse cx="18" cy="18" rx="8" ry="14" fill="#b8d9f7" transform="rotate(-15 18 18)"/>
+        <ellipse cx="62" cy="18" rx="8" ry="14" fill="#b8d9f7" transform="rotate(15 62 18)"/>
+        <circle cx="31" cy="35" r="3.5" fill="#3a3a5c"/><circle cx="49" cy="35" r="3.5" fill="#3a3a5c"/>
+        <circle cx="32.5" cy="33.5" r="1.2" fill="white"/><circle cx="50.5" cy="33.5" r="1.2" fill="white"/>
+        <ellipse cx="26" cy="41" rx="5" ry="3" fill="#fce4ec" opacity=".8"/>
+        <ellipse cx="54" cy="41" rx="5" ry="3" fill="#fce4ec" opacity=".8"/>
+        <ellipse cx="40" cy="41" rx="3" ry="2" fill="#d47fa6"/>
+        <path d="M36 44 Q40 47 44 44" stroke="#d47fa6" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="65" cy="55" rx="6" ry="5" fill="white" stroke="#b8d9f7" stroke-width="1.2" transform="rotate(20 65 55)"/>
+        <ellipse cx="24" cy="64" rx="8" ry="5" fill="white" stroke="#b8d9f7" stroke-width="1.2"/>
+        <ellipse cx="56" cy="64" rx="8" ry="5" fill="white" stroke="#b8d9f7" stroke-width="1.2"/>
+      </svg>
+      <div class="speech-bubble" id="home-speech">Hi! How do you want to practise today? 🌸</div>
+    </div>
+    <!-- Personal best banner -->
+    <div class="pb-banner" id="pb-banner">
+      <div class="pb-icon">🏆</div>
+      <div class="pb-text" id="pb-text">Personal best: 0 pts</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill"><div class="stat-num" id="h-total">0</div><div class="stat-label">Total Words</div></div>
+      <div class="stat-pill"><div class="stat-num" style="color:#c0392b" id="h-low">0</div><div class="stat-label">Need Work</div></div>
+      <div class="stat-pill"><div class="stat-num" style="color:#856404" id="h-build">0</div><div class="stat-label">Building</div></div>
+      <div class="stat-pill"><div class="stat-num" style="color:#2d8a5f" id="h-conf">0</div><div class="stat-label">Confident</div></div>
+    </div>
+  </div>
+
+  <div class="session-select">
+    <div class="sec-title">Choose how to practise</div>
+    <div class="mode-row">
+      <button class="mode-btn active" id="mode-ai" onclick="setMode('ai')">
+        <span class="mode-icon">✨</span>Smart Pick<br><span style="font-size:11px;font-weight:600;color:var(--cm)">Focus on weak words</span>
+      </button>
+      <button class="mode-btn" id="mode-manual" onclick="setMode('manual')">
+        <span class="mode-icon">☑️</span>I'll Choose<br><span style="font-size:11px;font-weight:600;color:var(--cm)">Pick words yourself</span>
+      </button>
+    </div>
+
+    <div id="ai-options">
+      <div class="sec-title" style="font-size:12px;margin-bottom:8px;">Focus on:</div>
+      <div class="conf-filter" id="ai-focus-chips">
+        <div class="conf-chip chip-all active" onclick="setAiFocus('all',this)">All words</div>
+        <div class="conf-chip chip-low" onclick="setAiFocus('low',this)">Need work only</div>
+        <div class="conf-chip chip-build" onclick="setAiFocus('build',this)">Building only</div>
+      </div>
+    </div>
+
+    <div id="manual-options" style="display:none;">
+      <div class="conf-filter" id="home-filter-chips">
+        <div class="conf-chip chip-all active" onclick="filterManual('all',this)">All</div>
+        <div class="conf-chip chip-low" onclick="filterManual('low',this)">Need work</div>
+        <div class="conf-chip chip-build" onclick="filterManual('build',this)">Building</div>
+        <div class="conf-chip chip-conf" onclick="filterManual('conf',this)">Confident</div>
+      </div>
+      <div class="sel-count" id="sel-count">0 words selected</div>
+      <div id="manual-list" style="max-height:280px;overflow-y:auto;-webkit-overflow-scrolling:touch;"></div>
+    </div>
+    <button class="start-btn" id="start-btn" onclick="beginSession()">Start Practising! ✨</button>
+  </div>
+</div>
+
+<!-- ═══ PRACTISE ═══ -->
+<div id="tab-practise" class="panel">
+  <div class="card" style="padding:14px 16px;">
+    <div class="mascot-area">
+      <svg class="cinna-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="40" cy="46" rx="26" ry="20" fill="#e8f4fd" stroke="#b8d9f7" stroke-width="1.5"/>
+        <ellipse cx="40" cy="38" rx="26" ry="26" fill="white" stroke="#b8d9f7" stroke-width="1.5"/>
+        <ellipse cx="18" cy="18" rx="8" ry="14" fill="#b8d9f7" transform="rotate(-15 18 18)"/>
+        <ellipse cx="62" cy="18" rx="8" ry="14" fill="#b8d9f7" transform="rotate(15 62 18)"/>
+        <circle cx="31" cy="35" r="3.5" fill="#3a3a5c"/><circle cx="49" cy="35" r="3.5" fill="#3a3a5c"/>
+        <circle cx="32.5" cy="33.5" r="1.2" fill="white"/><circle cx="50.5" cy="33.5" r="1.2" fill="white"/>
+        <ellipse cx="26" cy="41" rx="5" ry="3" fill="#fce4ec" opacity=".8"/>
+        <ellipse cx="54" cy="41" rx="5" ry="3" fill="#fce4ec" opacity=".8"/>
+        <ellipse cx="40" cy="41" rx="3" ry="2" fill="#d47fa6"/>
+        <path d="M36 44 Q40 47 44 44" stroke="#d47fa6" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="65" cy="55" rx="6" ry="5" fill="white" stroke="#b8d9f7" stroke-width="1.2" transform="rotate(20 65 55)"/>
+        <ellipse cx="24" cy="64" rx="8" ry="5" fill="white" stroke="#b8d9f7" stroke-width="1.2"/>
+        <ellipse cx="56" cy="64" rx="8" ry="5" fill="white" stroke="#b8d9f7" stroke-width="1.2"/>
+      </svg>
+      <div class="speech-bubble" id="cinna-speech">Tap the cloud to hear your word! ☁️</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill"><div class="stat-num" id="stat-pts">0</div><div class="stat-label">Points</div></div>
+      <div class="stat-pill"><div class="stat-num" id="stat-ok">0</div><div class="stat-label">Correct</div></div>
+      <div class="stat-pill"><div class="stat-num" id="stat-left">0</div><div class="stat-label">Left</div></div>
+    </div>
+    <div class="streak-bar" id="streak-dots"></div>
+  </div>
+
+  <!-- Game card -->
+  <div class="card" id="game-card">
+    <div class="word-num-label" id="word-number">Word 1 of 10</div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="progress-label" id="progress-label">0%</div>
+
+    <div class="context-box" id="context-sentence"></div>
+    <div class="audio-row">
+      <button class="audio-btn audio-word" onclick="speakWord()">☁️ Hear Word</button>
+      <button class="audio-btn audio-sentence" onclick="speakSentence()">🌸 Hear Sentence</button>
+    </div>
+
+    <!-- Normal mode -->
+    <div id="normal-mode">
+      <div class="hint-label" id="hint-label"></div>
+      <div class="word-blanks" id="word-blanks"></div>
+      <input type="text" class="spelling-input" id="spelling-input" placeholder="type the word here…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" oninput="onInput()" onkeydown="onKey(event)">
+      <div class="hint-row">
+        <button class="hint-btn" id="hint-first" onclick="revealFirst()">First Letter</button>
+        <button class="hint-btn" id="hint-syl" onclick="revealSyllables()">Syllables</button>
+        <button class="hint-btn" id="hint-shuffle" onclick="activateShuffle()">Shuffle</button>
+      </div>
+    </div>
+
+    <!-- Shuffle mode -->
+    <div class="shuffle-area" id="shuffle-area">
+      <div class="tile-answer" id="tile-answer"></div>
+      <div class="shuffle-tiles" id="shuffle-tiles"></div>
+      <button class="shuffle-clear" onclick="clearTileAnswer()">Clear ✕</button>
+    </div>
+
+    <div class="feedback-box" id="feedback-box"></div>
+
+    <!-- Retype after wrong -->
+    <div class="retype-area" id="retype-area">
+      <div class="retype-label">✍️ Type it correctly 3 times to continue</div>
+      <div class="retype-inputs" id="retype-inputs"></div>
+      <button class="retype-done" id="retype-done" onclick="finishRetype()" disabled>Done →</button>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="checkAnswer()">Check ✓</button>
+    <div style="text-align:center;"><button class="next-btn" id="next-btn" onclick="nextWord()">Next Word →</button></div>
+  </div>
+
+  <!-- Session complete -->
+  <div class="card session-complete" id="session-complete">
+    <svg viewBox="0 0 80 80" style="width:56px;height:56px;margin:0 auto 10px;display:block;" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="40" cy="46" rx="26" ry="20" fill="#e8f4fd" stroke="#b8d9f7" stroke-width="1.5"/>
+      <ellipse cx="40" cy="38" rx="26" ry="26" fill="white" stroke="#b8d9f7" stroke-width="1.5"/>
+      <ellipse cx="18" cy="18" rx="8" ry="14" fill="#b8d9f7" transform="rotate(-15 18 18)"/>
+      <ellipse cx="62" cy="18" rx="8" ry="14" fill="#b8d9f7" transform="rotate(15 62 18)"/>
+      <circle cx="31" cy="35" r="3.5" fill="#3a3a5c"/><circle cx="49" cy="35" r="3.5" fill="#3a3a5c"/>
+      <circle cx="32.5" cy="33.5" r="1.2" fill="white"/><circle cx="50.5" cy="33.5" r="1.2" fill="white"/>
+      <ellipse cx="26" cy="41" rx="5" ry="3" fill="#fce4ec" opacity=".8"/>
+      <ellipse cx="54" cy="41" rx="5" ry="3" fill="#fce4ec" opacity=".8"/>
+      <ellipse cx="40" cy="41" rx="3" ry="2" fill="#d47fa6"/>
+      <path d="M35 43 Q40 48 45 43" stroke="#d47fa6" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="65" cy="55" rx="6" ry="5" fill="white" stroke="#b8d9f7" stroke-width="1.2" transform="rotate(20 65 55)"/>
+      <ellipse cx="24" cy="64" rx="8" ry="5" fill="white" stroke="#b8d9f7" stroke-width="1.2"/>
+      <ellipse cx="56" cy="64" rx="8" ry="5" fill="white" stroke="#b8d9f7" stroke-width="1.2"/>
+    </svg>
+    <h2 id="session-title">You finished! 🎉</h2>
+    <p style="color:var(--cm);font-size:13px;margin-bottom:4px;text-align:center;" id="session-sub"></p>
+    <p style="color:#856404;font-size:13px;font-weight:700;margin-bottom:14px;text-align:center;min-height:20px;" id="pb-msg"></p>
+    <div class="result-grid">
+      <div class="result-card"><div class="result-num" style="color:var(--cgr)" id="res-correct">0</div><div class="result-label">Correct</div></div>
+      <div class="result-card"><div class="result-num" style="color:var(--cr)" id="res-wrong">0</div><div class="result-label">To improve</div></div>
+      <div class="result-card"><div class="result-num" style="color:#d4a017" id="res-pts">0</div><div class="result-label">Points</div></div>
+    </div>
+    <div style="font-size:28px;margin-bottom:14px;text-align:center;" id="star-row">⭐⭐⭐</div>
+    <div class="btn-row">
+      <button class="retry-btn" onclick="beginSession()">Go Again ↺</button>
+      <button class="back-btn" onclick="switchTab('home')">Choose Words</button>
+    </div>
+
+    <!-- Wrong word review -->
+    <div class="review-section" id="review-section" style="display:none;">
+      <hr class="div">
+      <div class="review-title">📖 Words to remember</div>
+      <div id="review-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WORDS ═══ -->
+<div id="tab-words" class="panel">
+  <div class="card">
+    <div class="sec-title">All Words by Confidence</div>
+    <div class="conf-filter" id="view-filter-chips">
+      <div class="conf-chip chip-all active" onclick="setViewFilter('all',this)">All</div>
+      <div class="conf-chip chip-low" onclick="setViewFilter('low',this)">Need work</div>
+      <div class="conf-chip chip-build" onclick="setViewFilter('build',this)">Building</div>
+      <div class="conf-chip chip-conf" onclick="setViewFilter('conf',this)">Confident</div>
+    </div>
+    <div id="all-word-list"></div>
+  </div>
+  <div class="card">
+    <div class="sec-title">Add Your Own Words</div>
+    <div class="add-row">
+      <input type="text" class="add-input" id="add-word-input" placeholder="Type a word…" autocorrect="off" autocapitalize="none" onkeydown="if(event.key==='Enter')addCustomWord()">
+      <button class="add-btn" onclick="addCustomWord()">Add</button>
+    </div>
+    <hr class="div">
+    <div class="sec-title">✨ AI Suggestions for P4</div>
+    <button class="ai-btn" onclick="loadAiWords()">Suggest Words</button>
+    <div class="ai-words" id="ai-words"></div>
+    <p class="storage-note">💾 Your word list saves automatically in this browser</p>
+  </div>
+</div>
+
+</div><!-- .app -->
+
+<script>
+const CONTEXT={
+  'manoeuvre':'The pilot had to _____ the aircraft carefully through the storm clouds.',
+  'agitatedLy':'She paced _____ around the room, unable to sit still before the results were announced.',
+  'laborious':'Copying out one hundred lines was a _____ task that took the whole afternoon.',
+  'statement':'The headmistress made an official _____ to explain the changes to the school timetable.',
+  'vivacious':'The _____ girl lit up the whole classroom with her energy and laughter.',
+  'stereotypical':'It is a _____ idea that boys do not enjoy reading or arts.',
+  'enthusiasm':'She threw herself into the science project with great _____, staying back after school every day.',
+  'criticism':'He took the teacher\'s _____ about his essay seriously and rewrote it over the weekend.',
+  'lethargy':'A feeling of _____ washed over him after eating such a large lunch on a hot afternoon.',
+  'nevertheless':'The weather was terrible; _____, the children still went ahead with their outdoor performance.',
+  'diabetes':'The doctor explained that eating too much sugar over many years can lead to _____.',
+  'ordeal':'Sitting through three hours of exams back to back was quite an _____ for the young students.',
+  'retrieving':'The librarian spent the morning _____ the misplaced books from the wrong shelves.',
+  'especially':'She loved all subjects, _____ English and Art, which she looked forward to every week.',
+  'mesmerised':'The audience sat _____ as the magician made the rabbit disappear right before their eyes.',
+  'demeanour':'Despite being nervous, she kept a calm _____ throughout the entire oral examination.',
+  'government':'The _____ announced new plans to build more schools and hire additional teachers.',
+  'containing':'He handed her a small wrapped box _____ the birthday gift she had been hoping for.',
+  'glimpsed':'Through the heavy crowd, she _____ her mother\'s red jacket near the school gate.',
+  'enthusiastic':'The _____ volunteers arrived early and helped set up the entire hall before anyone else.',
+  'necessities':'When the family moved to the new flat, they only brought the basic _____ with them.',
+  'sweltering':'It was a _____ afternoon, and the children gulped down cold water after their sports lesson.',
+  'fortunately':'She had left her wallet at home; _____, her friend was kind enough to lend her bus money.',
+  'tribulation':'The story described a young boy\'s trials and _____ as he journeyed across a vast desert alone.',
+  'rejuvenated':'After a long holiday by the beach, she returned to school feeling completely _____.',
+  'blistering':'The runners struggled through the _____ midday heat during the cross-country race.',
+  'around':'The curious cat tiptoed _____ the sleeping dog very carefully without making a sound.',
+  'exuberance':'The team celebrated their victory with great _____, hugging and cheering on the field.',
+  'sufficient':'She had studied hard and was confident she had done _____ preparation for the test.',
+  'transfixed':'He stood _____ in front of the painting, unable to look away from the vivid colours.',
+  'etched':'The memory of her first day at school was deeply _____ in her mind forever.'
+};
+const SYLLABLES={
+  'manoeuvre':['ma','noeu','vre'],'agitatedLy':['ag','i','tat','ed','ly'],'laborious':['la','bo','ri','ous'],
+  'statement':['state','ment'],'vivacious':['vi','va','cious'],'stereotypical':['ster','e','o','typ','i','cal'],
+  'enthusiasm':['en','thu','si','asm'],'criticism':['crit','i','cism'],'lethargy':['leth','ar','gy'],
+  'nevertheless':['nev','er','the','less'],'diabetes':['di','a','be','tes'],'ordeal':['or','deal'],
+  'retrieving':['re','triev','ing'],'especially':['es','pe','cial','ly'],'mesmerised':['mes','mer','ised'],
+  'demeanour':['de','mean','our'],'government':['gov','ern','ment'],'containing':['con','tain','ing'],
+  'glimpsed':['glimpsed'],'enthusiastic':['en','thu','si','as','tic'],'necessities':['ne','ces','si','ties'],
+  'sweltering':['swel','ter','ing'],'fortunately':['for','tu','nate','ly'],'tribulation':['trib','u','la','tion'],
+  'rejuvenated':['re','ju','ve','nat','ed'],'blistering':['blis','ter','ing'],'around':['a','round'],
+  'exuberance':['ex','u','ber','ance'],'sufficient':['suf','fi','cient'],'transfixed':['trans','fixed'],
+  'etched':['etched']
+};
+const AI_POOL=['peculiar','mischievous','conscience','embarrass','necessary','separate','disappear',
+  'particularly','fascinating','immediately','accidentally','tremendous','magnificent','interruption',
+  'overwhelmed','perseverance','accomplishment','disappointed','exhausted','diligently','determined',
+  'communicate','achievement','remarkable','responsibility','exaggerate','beginning','definitely',
+  'environment','privilege'];
+
+const SKEY='cinna_words_v2',EKEY='cinna_errors_v2',PBKEY='cinna_pb_v1';
+const DEFAULTS=['manoeuvre','agitatedLy','laborious','statement','vivacious','stereotypical',
+  'enthusiasm','criticism','lethargy','nevertheless','diabetes','ordeal','retrieving','especially',
+  'mesmerised','demeanour','government','containing','glimpsed','enthusiastic','necessities',
+  'sweltering','fortunately','tribulation','rejuvenated','blistering','around','exuberance',
+  'sufficient','transfixed','etched'].map(w=>w.toLowerCase());
+
+let wordData={},errorMap={},personalBest=0;
+
+function loadData(){
+  try{
+    let s=localStorage.getItem(SKEY);
+    if(s) wordData=JSON.parse(s);
+    else{DEFAULTS.forEach(w=>{wordData[w]={history:[]};});saveData();}
+    let e=localStorage.getItem(EKEY);if(e) errorMap=JSON.parse(e);
+    let pb=localStorage.getItem(PBKEY);if(pb) personalBest=parseInt(pb)||0;
+    // migrate old format
+    Object.keys(wordData).forEach(w=>{
+      let d=wordData[w];
+      if(!d.history){
+        let h=[];
+        for(let i=0;i<(d.correct||0);i++) h.push('correct');
+        for(let i=0;i<(d.errors||0);i++) h.push('wrong');
+        wordData[w]={history:h};
+      }
+    });
+  }catch(x){DEFAULTS.forEach(w=>{wordData[w]={history:[]};});}
+}
+function saveData(){
+  try{
+    localStorage.setItem(SKEY,JSON.stringify(wordData));
+    localStorage.setItem(EKEY,JSON.stringify(errorMap));
+    localStorage.setItem(PBKEY,String(personalBest));
+  }catch(x){}
+}
+function getWords(){return Object.keys(wordData);}
+function getConf(w){
+  let d=wordData[w]||{history:[]};
+  let h=d.history||[];
+  if(h.length===0) return 'low';
+  let last=h.slice(-3);
+  if(last.length>=3&&last.every(x=>x==='firstClean')) return 'conf';
+  let hasAny=h.some(x=>x==='firstClean'||x==='correct');
+  if(!hasAny) return 'low';
+  if(last.length>=3&&last.every(x=>x==='wrong')) return 'low';
+  return 'build';
+}
+
+// ── SESSION STATE ──
+let sessionWords=[],curIdx=0,curWord='',attempts=0,hintUsed=false;
+let sessionPts=0,sessionCorrect=0,sessionWrong=[],streak=0,answered=false;
+let sessionMode='ai',aiFocusVal='all',selectedWords=new Set(),homeFilter='all',viewF='all';
+let shuffleMode=false,shuffleAnswer=[],shuffleUsed=[];
+
+const MSGS={
+  c1:['Amazing! First try! ✨','Perfect! Cinnamoroll is SO proud! 🌟','Wow! First try! Super star! 💫'],
+  c:['Great job! Keep going! 🎉','You did it! Yay! ☁️','Brilliant! You are awesome! 🌸'],
+  w:['Oops! Try again! You can do it! 💪','Almost! Keep going! 🌈','Don\'t give up! You\'ve got this! ☁️'],
+  done:['Session done! Cinnamoroll is so proud! 🎉','Amazing work! You\'re a star! ⭐']
+};
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+
+function switchTab(n){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['home','practise','words'][i]===n));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+n).classList.add('active');
+  if(n==='home'){updateHomeStats();renderManualList();}
+  if(n==='words') renderWordList();
+}
+
+function updateHomeStats(){
+  let ws=getWords();
+  document.getElementById('h-total').textContent=ws.length;
+  document.getElementById('h-low').textContent=ws.filter(w=>getConf(w)==='low').length;
+  document.getElementById('h-build').textContent=ws.filter(w=>getConf(w)==='build').length;
+  document.getElementById('h-conf').textContent=ws.filter(w=>getConf(w)==='conf').length;
+  let pb=document.getElementById('pb-banner');
+  let pbt=document.getElementById('pb-text');
+  if(personalBest>0){
+    pb.classList.add('show');
+    pbt.textContent='Personal best: '+personalBest+' pts — can you beat it?';
+  }
+}
+
+function setMode(m){
+  sessionMode=m;
+  document.getElementById('mode-ai').classList.toggle('active',m==='ai');
+  document.getElementById('mode-manual').classList.toggle('active',m==='manual');
+  document.getElementById('ai-options').style.display=m==='ai'?'block':'none';
+  document.getElementById('manual-options').style.display=m==='manual'?'block':'none';
+  updateStartBtn();
+}
+function setAiFocus(v,el){
+  aiFocusVal=v;
+  document.querySelectorAll('#ai-focus-chips .conf-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+}
+function filterManual(v,el){
+  homeFilter=v;
+  document.querySelectorAll('#home-filter-chips .conf-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderManualList();
+}
+function renderManualList(){
+  let ws=getWords().filter(w=>homeFilter==='all'||getConf(w)===homeFilter);
+  ws.sort((a,b)=>{let o={low:0,build:1,conf:2};return o[getConf(a)]-o[getConf(b)];});
+  document.getElementById('manual-list').innerHTML=ws.map(w=>{
+    let c=getConf(w),sel=selectedWords.has(w);
+    return `<div class="word-row${sel?' selected':''}" onclick="toggleSel('${w}',this)">
+      <div class="word-check${sel?' on':''}">${sel?'✓':''}</div>
+      <div class="word-name">${w}</div>
+      <span class="conf-badge badge-${c}">${c==='low'?'Need work':c==='build'?'Building':'Confident'}</span>
+    </div>`;
+  }).join('');
+  updateStartBtn();
+}
+function toggleSel(w,row){
+  if(selectedWords.has(w)) selectedWords.delete(w); else selectedWords.add(w);
+  let sel=selectedWords.has(w);
+  row.classList.toggle('selected',sel);
+  let ch=row.querySelector('.word-check');
+  ch.className='word-check'+(sel?' on':'');ch.textContent=sel?'✓':'';
+  updateStartBtn();
+}
+function updateStartBtn(){
+  let btn=document.getElementById('start-btn');
+  if(sessionMode==='ai'){btn.disabled=false;btn.textContent='Start Practising! ✨';}
+  else{
+    document.getElementById('sel-count').textContent=selectedWords.size+' word'+(selectedWords.size!==1?'s':'')+' selected';
+    btn.disabled=selectedWords.size===0;
+    btn.textContent=selectedWords.size>0?'Start with '+selectedWords.size+' words ✨':'Select at least one word';
+  }
+}
+
+function beginSession(){
+  let pool=[];
+  if(sessionMode==='ai'){
+    let ws=getWords();
+    if(aiFocusVal!=='all') ws=ws.filter(w=>getConf(w)===aiFocusVal);
+    ws.forEach(w=>{let c=getConf(w),t=c==='low'?3:c==='build'?2:1;for(let i=0;i<t;i++) pool.push(w);});
+    pool.sort(()=>Math.random()-.5);
+    let seen=new Set();sessionWords=[];
+    pool.forEach(w=>{if(!seen.has(w)){seen.add(w);sessionWords.push(w);}});
+  } else {
+    sessionWords=[...selectedWords].sort(()=>Math.random()-.5);
+  }
+  if(!sessionWords.length) return;
+  curIdx=0;sessionPts=0;sessionCorrect=0;sessionWrong=[];streak=0;
+  document.getElementById('session-complete').style.display='none';
+  document.getElementById('game-card').style.display='block';
+  switchTab('practise');
+  loadWord();
+}
+
+function loadWord(){
+  if(curIdx>=sessionWords.length){endSession();return;}
+  curWord=sessionWords[curIdx];
+  attempts=0;hintUsed=false;answered=false;shuffleMode=false;
+  let inp=document.getElementById('spelling-input');
+  inp.value='';inp.className='spelling-input';inp.disabled=false;
+  document.getElementById('hint-label').textContent='';
+  document.getElementById('hint-first').disabled=false;
+  document.getElementById('hint-syl').disabled=false;
+  document.getElementById('hint-shuffle').disabled=false;
+  document.getElementById('feedback-box').style.display='none';
+  document.getElementById('next-btn').style.display='none';
+  document.getElementById('submit-btn').style.display='block';
+  document.getElementById('retype-area').classList.remove('show');
+  document.getElementById('shuffle-area').classList.remove('show');
+  document.getElementById('normal-mode').style.display='block';
+  let total=sessionWords.length,pct=Math.round((curIdx/total)*100);
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('progress-label').textContent=pct+'%';
+  document.getElementById('word-number').textContent='Word '+(curIdx+1)+' of '+total;
+  document.getElementById('stat-left').textContent=total-curIdx;
+  let ctxKey=Object.keys(CONTEXT).find(k=>k.toLowerCase()===curWord)||curWord;
+  let ctx=CONTEXT[ctxKey]||'Can you spell _____ correctly?';
+  document.getElementById('context-sentence').innerHTML=ctx.replace('_____','<span class="context-blank">______</span>');
+  renderBlanks('');
+  setTimeout(()=>inp.focus(),100);
+  setCinnaSpeech('Tap the cloud to hear your word! ☁️');
+}
+
+function renderBlanks(t){
+  let c=document.getElementById('word-blanks');c.innerHTML='';
+  for(let i=0;i<curWord.length;i++){
+    if(curWord[i]===' '){let s=document.createElement('div');s.className='blank-space';c.appendChild(s);}
+    else{let b=document.createElement('div');b.className='blank-letter';if(t&&t[i])b.textContent=t[i];c.appendChild(b);}
+  }
+}
+function onInput(){renderBlanks(document.getElementById('spelling-input').value.toLowerCase());}
+function onKey(e){if(e.key==='Enter'&&!answered)checkAnswer();else if(e.key==='Enter'&&answered)nextWord();}
+
+function getVoice(){
+  let vs=speechSynthesis.getVoices();
+  return vs.find(v=>v.lang==='en-GB'&&v.name.toLowerCase().includes('female'))||
+         vs.find(v=>v.lang==='en-GB')||vs.find(v=>v.lang.startsWith('en'))||null;
+}
+function speak(text,rate){
+  if(!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  let u=new SpeechSynthesisUtterance(text);
+  u.lang='en-GB';u.rate=rate||0.78;u.pitch=1.05;
+  let v=getVoice();if(v) u.voice=v;
+  setTimeout(()=>speechSynthesis.speak(u),80);
+}
+function speakWord(){speak(curWord,0.72);}
+function speakSentence(){
+  let ctxKey=Object.keys(CONTEXT).find(k=>k.toLowerCase()===curWord)||curWord;
+  let ctx=CONTEXT[ctxKey]||curWord;
+  speak(ctx.replace('_____',curWord),0.82);
+}
+
+// HINTS
+function revealFirst(){
+  document.getElementById('hint-label').textContent='First letter: '+curWord[0].toUpperCase();
+  document.getElementById('hint-first').disabled=true;hintUsed=true;
+}
+function revealSyllables(){
+  let key=Object.keys(SYLLABLES).find(k=>k.toLowerCase()===curWord)||curWord;
+  let s=SYLLABLES[key]||[curWord];
+  document.getElementById('hint-label').textContent='Syllables: '+s.join(' · ');
+  document.getElementById('hint-syl').disabled=true;hintUsed=true;
+}
+
+// SHUFFLE HINT
+function activateShuffle(){
+  shuffleMode=true;hintUsed=true;
+  document.getElementById('hint-shuffle').disabled=true;
+  document.getElementById('shuffle-area').classList.add('show');
+  document.getElementById('normal-mode').style.display='none';
+  document.getElementById('shuffle-area').style.display='block';
+  shuffleAnswer=new Array(curWord.length).fill(null);
+  shuffleUsed=new Array(curWord.length).fill(false);
+  renderShuffleTiles();
+}
+function shuffleLetters(word){
+  let arr=word.split('');
+  // Fisher-Yates, ensure it's actually shuffled
+  let shuffled=[...arr];
+  for(let i=shuffled.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+  }
+  // If identical to original, swap first two
+  if(shuffled.join('')===word&&shuffled.length>1){[shuffled[0],shuffled[1]]=[shuffled[1],shuffled[0]];}
+  return shuffled;
+}
+let shuffledLetters=[];
+function renderShuffleTiles(){
+  shuffledLetters=shuffleLetters(curWord);
+  let tilesEl=document.getElementById('shuffle-tiles');
+  let answerEl=document.getElementById('tile-answer');
+  tilesEl.innerHTML=shuffledLetters.map((l,i)=>
+    `<div class="tile" id="tile-${i}" onclick="tapTile(${i})">${l.toUpperCase()}</div>`
+  ).join('');
+  answerEl.innerHTML=curWord.split('').map((_,i)=>
+    `<div class="answer-slot" id="slot-${i}" onclick="removeFromSlot(${i})"></div>`
+  ).join('');
+}
+function tapTile(i){
+  if(shuffleUsed[i]) return;
+  let nextSlot=shuffleAnswer.findIndex(x=>x===null);
+  if(nextSlot===-1) return;
+  shuffleAnswer[nextSlot]=i;
+  shuffleUsed[i]=true;
+  document.getElementById('tile-'+i).classList.add('used');
+  let slotEl=document.getElementById('slot-'+nextSlot);
+  slotEl.textContent=shuffledLetters[i].toUpperCase();
+  slotEl.classList.add('filled');
+  // Auto-check when all slots filled
+  if(shuffleAnswer.every(x=>x!==null)) checkShuffleAnswer();
+}
+function removeFromSlot(slotIdx){
+  let tileIdx=shuffleAnswer[slotIdx];
+  if(tileIdx===null) return;
+  shuffleAnswer[slotIdx]=null;
+  shuffleUsed[tileIdx]=false;
+  document.getElementById('tile-'+tileIdx).classList.remove('used');
+  let slotEl=document.getElementById('slot-'+slotIdx);
+  slotEl.textContent='';slotEl.classList.remove('filled');
+}
+function clearTileAnswer(){
+  shuffleAnswer=new Array(curWord.length).fill(null);
+  shuffleUsed=new Array(curWord.length).fill(false);
+  curWord.split('').forEach((_,i)=>{
+    document.getElementById('slot-'+i).textContent='';
+    document.getElementById('slot-'+i).classList.remove('filled');
+  });
+  shuffledLetters.forEach((_,i)=>document.getElementById('tile-'+i).classList.remove('used'));
+}
+function checkShuffleAnswer(){
+  let typed=shuffleAnswer.map(i=>shuffledLetters[i]).join('');
+  let ok=typed===curWord;
+  if(ok){
+    processCorrect(false); // shuffle = hint used, so not firstClean
+  } else {
+    attempts++;
+    let fb=document.getElementById('feedback-box');
+    fb.style.display='block';fb.className='feedback-box wrong';
+    fb.textContent='Not quite! Try again!';
+    setCinnaSpeech(rnd(MSGS.w));
+    if(attempts>=3){
+      fb.innerHTML='The correct spelling is: <strong>'+curWord+'</strong>';
+      processWrong();
+    } else {
+      clearTileAnswer();
+    }
+  }
+}
+
+function checkAnswer(){
+  if(shuffleMode) return;
+  let inp=document.getElementById('spelling-input');
+  let typed=inp.value.trim().toLowerCase();
+  if(!typed) return;
+  attempts++;answered=true;
+  if(typed===curWord){
+    processCorrect(attempts===1&&!hintUsed);
+  } else {
+    inp.className='spelling-input wrong';
+    if(!wordData[curWord]) wordData[curWord]={history:[]};
+    if(!wordData[curWord].history) wordData[curWord].history=[];
+    if(!errorMap[curWord]) errorMap[curWord]=0;
+    errorMap[curWord]++;
+    streak=0;renderStreak();
+    let fb=document.getElementById('feedback-box');fb.style.display='block';
+    if(attempts>=3){
+      wordData[curWord].history.push('wrong');
+      saveData();
+      fb.className='feedback-box wrong';
+      fb.innerHTML='The correct spelling is: <strong>'+curWord+'</strong>';
+      setCinnaSpeech('The answer is "'+curWord+'". Let\'s write it 3 times! ✍️');
+      processWrong();
+    } else {
+      fb.className='feedback-box wrong';
+      fb.textContent='Hmm, not quite! Try again! ('+attempts+'/3)';
+      setCinnaSpeech(rnd(MSGS.w));
+      inp.value='';answered=false;
+      setTimeout(()=>inp.focus(),50);
+    }
+    updateStats();
+  }
+}
+
+function processCorrect(isFirstClean){
+  let pts=isFirstClean?10:hintUsed?5:Math.max(1,10-(attempts-1)*3);
+  sessionPts+=pts;sessionCorrect++;streak++;
+  if(!wordData[curWord]) wordData[curWord]={history:[]};
+  if(!wordData[curWord].history) wordData[curWord].history=[];
+  wordData[curWord].history.push(isFirstClean?'firstClean':'correct');
+  saveData();
+  let inp=document.getElementById('spelling-input');
+  inp.className='spelling-input correct';
+  renderBlanks(curWord);
+  let fb=document.getElementById('feedback-box');fb.style.display='block';
+  fb.className='feedback-box correct';
+  fb.textContent=isFirstClean?'✨ Perfect! First try! +'+pts+' pts!':'Correct! +'+pts+' points';
+  setCinnaSpeech(isFirstClean?rnd(MSGS.c1):rnd(MSGS.c));
+  showToast('+'+ pts+' pts'+(isFirstClean?' ⭐':''));
+  document.getElementById('submit-btn').style.display='none';
+  document.getElementById('next-btn').style.display='block';
+  updateStats();renderStreak();
+}
+
+function processWrong(){
+  sessionWrong.push(curWord);
+  document.getElementById('submit-btn').style.display='none';
+  // Show retype area
+  showRetypeArea();
+  updateStats();
+}
+
+// ── RETYPE after wrong ──
+function showRetypeArea(){
+  let area=document.getElementById('retype-area');
+  let inputs=document.getElementById('retype-inputs');
+  area.classList.add('show');
+  inputs.innerHTML='';
+  for(let i=0;i<3;i++){
+    let inp=document.createElement('input');
+    inp.type='text';inp.className='retype-input';
+    inp.placeholder='Type '+curWord+' here…';
+    inp.autocomplete='off';inp.autocorrect='off';inp.autocapitalize='none';inp.spellcheck=false;
+    inp.dataset.idx=i;
+    inp.addEventListener('input',checkRetypeInputs);
+    inputs.appendChild(inp);
+  }
+  document.getElementById('retype-done').disabled=true;
+  // Focus first
+  setTimeout(()=>inputs.querySelector('input').focus(),100);
+}
+function checkRetypeInputs(){
+  let inputs=document.querySelectorAll('.retype-input');
+  let allOk=true;
+  inputs.forEach(inp=>{
+    let val=inp.value.trim().toLowerCase();
+    if(val===''){inp.className='retype-input';allOk=false;}
+    else if(val===curWord){inp.className='retype-input ok';}
+    else{inp.className='retype-input bad';allOk=false;}
+  });
+  document.getElementById('retype-done').disabled=!allOk;
+}
+function finishRetype(){
+  document.getElementById('retype-area').classList.remove('show');
+  document.getElementById('next-btn').style.display='block';
+  setCinnaSpeech('Good job writing it out! You\'ll get it next time! 💪');
+}
+
+// ── SESSION END ──
+function nextWord(){curIdx++;loadWord();}
+
+function endSession(){
+  document.getElementById('game-card').style.display='none';
+  let sc=document.getElementById('session-complete');sc.style.display='block';
+  document.getElementById('res-correct').textContent=sessionCorrect;
+  document.getElementById('res-wrong').textContent=sessionWrong.length;
+  document.getElementById('res-pts').textContent=sessionPts;
+  let pct=sessionWords.length?Math.round((sessionCorrect/sessionWords.length)*100):0;
+  document.getElementById('star-row').textContent=pct>=90?'⭐⭐⭐':pct>=70?'⭐⭐':'⭐';
+  document.getElementById('session-title').textContent=pct>=90?'Wonderful! 🎉':pct>=70?'Great job! 🌟':'Keep practising! 💪';
+  document.getElementById('session-sub').textContent='You scored '+sessionPts+' points today!';
+
+  // Personal best
+  let pbMsg=document.getElementById('pb-msg');
+  if(sessionPts>personalBest&&sessionPts>0){
+    personalBest=sessionPts;saveData();
+    pbMsg.textContent='🏆 New personal best! '+sessionPts+' pts!';
+    showToast('🏆 New personal best!');
+  } else if(personalBest>0){
+    pbMsg.textContent='Personal best: '+personalBest+' pts';
+  } else {pbMsg.textContent='';}
+
+  // Wrong word review
+  let revSec=document.getElementById('review-section');
+  let revList=document.getElementById('review-list');
+  if(sessionWrong.length>0){
+    revSec.style.display='block';
+    revList.innerHTML=sessionWrong.map(w=>{
+      let ctxKey=Object.keys(CONTEXT).find(k=>k.toLowerCase()===w)||w;
+      let ctx=CONTEXT[ctxKey]||'Can you spell _____ correctly?';
+      let highlighted=ctx.replace('_____','<strong>'+w+'</strong>');
+      return `<div class="review-card">
+        <div class="review-word">${w}</div>
+        <div class="review-sentence">${highlighted}</div>
+      </div>`;
+    }).join('');
+  } else {
+    revSec.style.display='none';
+  }
+  setCinnaSpeech(rnd(MSGS.done));
+  updateHomeStats();
+}
+
+function updateStats(){
+  document.getElementById('stat-pts').textContent=sessionPts;
+  document.getElementById('stat-ok').textContent=sessionCorrect;
+  document.getElementById('stat-left').textContent=Math.max(0,sessionWords.length-curIdx);
+}
+function renderStreak(){
+  let c=document.getElementById('streak-dots');c.innerHTML='';
+  for(let i=0;i<5;i++){let d=document.createElement('div');d.className='streak-dot'+(i<streak?' lit':'');c.appendChild(d);}
+  if(streak>=5){let l=document.createElement('span');l.style.cssText='font-size:12px;font-weight:800;color:#d4a017;margin-left:4px;';l.textContent='🔥 On fire!';c.appendChild(l);}
+}
+function showToast(msg){
+  let t=document.getElementById('points-toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+function setCinnaSpeech(m){
+  ['home-speech','cinna-speech'].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent=m;});
+}
+
+// WORDS TAB
+function setViewFilter(v,el){
+  viewF=v;
+  document.querySelectorAll('#view-filter-chips .conf-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');renderWordList();
+}
+function renderWordList(){
+  let ws=getWords().filter(w=>viewF==='all'||getConf(w)===viewF);
+  ws.sort((a,b)=>{let o={low:0,build:1,conf:2};let d=o[getConf(a)]-o[getConf(b)];return d!==0?d:a.localeCompare(b);});
+  document.getElementById('all-word-list').innerHTML=ws.map(w=>{
+    let c=getConf(w),d=wordData[w]||{history:[]};
+    let h=d.history||[];
+    let fc=h.filter(x=>x==='firstClean').length;
+    let cor=h.filter(x=>x==='correct').length;
+    let wrn=h.filter(x=>x==='wrong').length;
+    let statStr=h.length===0?'Not yet practised':'⭐'+fc+' first try · ✓'+cor+' correct · ✗'+wrn+' wrong';
+    return `<div class="word-row" style="cursor:default;">
+      <div style="flex:1;">
+        <div class="word-name">${w}</div>
+        <div class="word-errors">${statStr}</div>
+      </div>
+      <span class="conf-badge badge-${c}">${c==='low'?'Need work':c==='build'?'Building':'Confident'}</span>
+    </div>`;
+  }).join('');
+}
+function addCustomWord(){
+  let inp=document.getElementById('add-word-input');
+  let val=inp.value.trim().toLowerCase();
+  if(!val||wordData[val]) return;
+  wordData[val]={history:[]};saveData();inp.value='';
+  renderWordList();updateHomeStats();
+}
+function loadAiWords(){
+  let shown=AI_POOL.filter(w=>!wordData[w]).slice(0,14);
+  document.getElementById('ai-words').innerHTML=shown.map(w=>`<button class="ai-word-btn" onclick="addAiWord(this,'${w}')">${w}</button>`).join('');
+}
+function addAiWord(btn,w){
+  if(!wordData[w]) wordData[w]={history:[]};
+  saveData();btn.className='ai-word-btn added';btn.textContent=w+' ✓';btn.disabled=true;
+  updateHomeStats();renderWordList();
+}
+
+// INIT
+loadData();
+updateHomeStats();
+renderManualList();
+updateStartBtn();
+renderStreak();
+if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}
+</script>
+</body>
+</html>
